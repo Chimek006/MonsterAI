@@ -1,15 +1,27 @@
 import re
-from pydantic import BaseModel, EmailStr, field_validator, model_validator
+from pydantic import AliasChoices, BaseModel, EmailStr, Field, field_validator, model_validator
 
 class RegisterRequest(BaseModel):
     email: EmailStr
     username: str
     password: str
-    confirm_password: str
-    is_prefers_sugar_free: bool | None = None
-    is_prefers_sweet: bool = False
-    is_prefers_sour: bool = False
-    is_prefers_moderate: bool = False
+    confirm_password: str = Field(validation_alias=AliasChoices("confirm_password", "confirmPassword"))
+    is_prefers_sugar_free: bool | None = Field(
+        default=None,
+        validation_alias=AliasChoices("is_prefers_sugar_free", "isPrefersSugarFree"),
+    )
+    is_prefers_sweet: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("is_prefers_sweet", "isPrefersSweet"),
+    )
+    is_prefers_sour: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("is_prefers_sour", "isPrefersSour"),
+    )
+    is_prefers_moderate: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("is_prefers_moderate", "isPrefersModerate"),
+    )
     
     @field_validator('password')
     @classmethod

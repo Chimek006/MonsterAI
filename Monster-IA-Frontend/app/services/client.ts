@@ -56,6 +56,56 @@ export class APIClient {
     return headers;
   }
 
+  private extractErrorMessage(body: unknown): string | null {
+    if (!body || typeof body !== "object") return null;
+
+    const data = body as Record<string, unknown>;
+
+    if (typeof data.message === "string" && data.message.trim()) {
+      return data.message;
+    }
+
+    if (Array.isArray(data.errors)) {
+      const errors = data.errors.filter(
+        (error): error is string => typeof error === "string" && error.trim().length > 0
+      );
+
+      if (errors.length > 0) {
+        return errors.join("\n");
+      }
+    }
+
+    if (typeof data.detail === "string" && data.detail.trim()) {
+      return data.detail;
+    }
+
+    if (Array.isArray(data.detail)) {
+      const messages = data.detail
+        .map((item) => {
+          if (!item || typeof item !== "object") return null;
+
+          const error = item as Record<string, unknown>;
+          if (typeof error.msg !== "string") return null;
+
+          const loc = Array.isArray(error.loc)
+            ? error.loc
+                .filter((part) => part !== "body")
+                .map(String)
+                .join(".")
+            : "";
+
+          return loc ? `${loc}: ${error.msg}` : error.msg;
+        })
+        .filter((message): message is string => Boolean(message));
+
+      if (messages.length > 0) {
+        return messages.join("\n");
+      }
+    }
+
+    return null;
+  }
+
   private isTokenExpired(token: string): boolean {
     try {
       const parts = token.split(".");
@@ -135,12 +185,19 @@ export class APIClient {
     }
 
     const response = await fetch(url, options);
+    const contentType = response.headers.get("content-type") || "";
+    const responseBody = contentType.includes("application/json")
+      ? await response.json().catch(() => null)
+      : null;
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.status} ${response.statusText}`);
+      throw new Error(
+        this.extractErrorMessage(responseBody) ||
+          `API Error: ${response.status} ${response.statusText}`
+      );
     }
 
-    return response.json() as Promise<T>;
+    return responseBody as T;
   }
 
   get<T>(path: string): Promise<T> {

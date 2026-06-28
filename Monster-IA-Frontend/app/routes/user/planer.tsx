@@ -181,13 +181,6 @@ function PlannerPage() {
         </Link>
       </div>
 
-      {/* Info button */}
-      <div className="absolute top-6 right-6">
-        <button className="w-10 h-10 border-2 border-lime-500 rounded-lg flex items-center justify-center text-lime-500 hover:bg-lime-500 hover:text-black transition-colors text-lg font-bold">
-          i
-        </button>
-      </div>
-
       <div className="max-w-4xl mx-auto mt-12">
         {/* Title */}
         <h1 className="text-4xl text-lime-500 text-center mb-12 font-bold">

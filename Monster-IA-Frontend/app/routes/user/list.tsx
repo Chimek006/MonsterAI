@@ -107,13 +107,6 @@ function CanCheckerPage() {
         </Link>
       </div>
 
-      {/* Corner info button */}
-      <div className="absolute top-6 right-6">
-        <button className="w-10 h-10 border-2 border-lime-500 rounded-lg flex items-center justify-center text-lime-500 hover:bg-lime-500 hover:text-black transition-colors text-lg font-bold">
-          i
-        </button>
-      </div>
-
       <div className="max-w-7xl mx-auto mt-12">
         {/* Title */}
         <h1 className="text-4xl text-lime-500 text-center mb-8 font-bold">
@@ -188,12 +181,12 @@ function CanCheckerPage() {
                   className="border-2 border-lime-500 rounded-lg p-4 hover:bg-lime-500/10 transition-colors"
                 >
                   {/* Image */}
-                  <div className="mb-4 aspect-square bg-gradient-to-br from-cyan-400 to-blue-500 rounded-lg overflow-hidden flex items-center justify-center">
+                  <div className="mb-4 aspect-square rounded-lg overflow-hidden flex items-center justify-center">
                     {monster.image_url ? (
                       <img
                         src={getAssetUrl(monster.image_url)}
                         alt={monster.name}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                       />
                     ) : (
                       <span className="text-white text-center px-2">{monster.name}</span>

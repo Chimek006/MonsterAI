@@ -27,6 +27,22 @@ function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  const validatePassword = (password: string): string | null => {
+    if (password.length < 8) {
+      return "Password must be at least 8 characters long";
+    }
+    if (!/[A-Z]/.test(password)) {
+      return "Password must contain at least one uppercase letter";
+    }
+    if (!/\d/.test(password)) {
+      return "Password must contain at least one digit";
+    }
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+      return "Password must contain at least one special character";
+    }
+    return null;
+  };
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     field?: keyof RegisterRequest
@@ -44,13 +60,19 @@ function RegisterPage() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-    setLoading(true);
 
     if (formData.password !== formData.confirm_password) {
       setError("Passwords do not match");
-      setLoading(false);
       return;
     }
+
+    const validationError = validatePassword(formData.password);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const response = await authAPI.register(formData);
@@ -83,16 +105,6 @@ function RegisterPage() {
         )`,
       }}
     >
-      {/* Corner info buttons */}
-      <div className="absolute top-6 right-6 flex gap-4">
-        <button className="w-10 h-10 border-2 border-lime-500 rounded-lg flex items-center justify-center text-lime-500 hover:bg-lime-500 hover:text-black transition-colors text-lg font-bold">
-          ?
-        </button>
-        <button className="w-10 h-10 border-2 border-lime-500 rounded-lg flex items-center justify-center text-lime-500 hover:bg-lime-500 hover:text-black transition-colors text-lg font-bold">
-          i
-        </button>
-      </div>
-
       {/* Home button */}
       <div className="absolute top-6 left-6">
         <Link
@@ -112,7 +124,7 @@ function RegisterPage() {
         <form className="space-y-6" onSubmit={handleSubmit}>
           {error && (
             <div className="border-2 border-red-500 bg-red-900/20 p-3 rounded-lg">
-              <p className="text-red-400 text-sm font-mono">{error}</p>
+              <p className="text-red-400 text-sm font-mono whitespace-pre-line">{error}</p>
             </div>
           )}
 
@@ -142,6 +154,9 @@ function RegisterPage() {
               value={formData.username}
               onChange={handleChange}
             />
+            <p className="text-lime-500 text-xs leading-relaxed">
+              Password must have at least 8 characters, one uppercase letter, one number and one special character
+            </p>
             <input
               name="password"
               type="password"

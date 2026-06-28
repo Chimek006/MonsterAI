@@ -74,12 +74,6 @@ function PlannerHistoryPage() {
                 backgroundImage: `repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255,255,255,.03) 2px, rgba(255,255,255,.03) 4px)`,
             }}
         >
-            {/* Corner info buttons */}
-            <div className="absolute top-6 right-6 flex gap-4">
-                <button className="w-10 h-10 border-2 border-lime-500 rounded-lg flex items-center justify-center text-lime-500 hover:bg-lime-500 hover:text-black transition-colors text-lg font-bold">?</button>
-                <button className="w-10 h-10 border-2 border-lime-500 rounded-lg flex items-center justify-center text-lime-500 hover:bg-lime-500 hover:text-black transition-colors text-lg font-bold">i</button>
-            </div>
-
             {/* Home button */}
             <div className="absolute top-6 left-6">
                 <Link to="/" className="px-4 h-10 border-2 border-lime-500 rounded-lg flex items-center justify-center text-lime-500 hover:bg-lime-500 hover:text-black transition-colors text-sm font-bold">

@@ -1,20 +1,40 @@
-import smtplib, os
+import os
+import smtplib
 from email.message import EmailMessage
+from urllib.parse import quote
 
 SMTP_HOST = os.getenv("SMTP_HOST", "mailpit")
 SMTP_PORT = int(os.getenv("SMTP_PORT", 1025))
-
-BASI_EMAIL = "noreply@monsteria.com"
+SMTP_USER = os.getenv("SMTP_USER")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
+SMTP_STARTTLS = os.getenv("SMTP_STARTTLS", "false").lower() in ("1", "true", "yes", "on")
+SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL") or SMTP_USER or "noreply@monsteria.com"
+FRONTEND_PUBLIC_URL = os.getenv("FRONTEND_PUBLIC_URL", "").rstrip("/")
 
 class EmailSender:
+    @staticmethod
+    def _build_activation_link(token: str) -> str:
+        if not FRONTEND_PUBLIC_URL:
+            return token
+        return f"{FRONTEND_PUBLIC_URL}/activate?token={quote(token, safe='')}"
+
+    @staticmethod
+    def _send_message(msg: EmailMessage):
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            if SMTP_STARTTLS:
+                server.starttls()
+            if SMTP_USER and SMTP_PASSWORD:
+                server.login(SMTP_USER, SMTP_PASSWORD)
+            server.send_message(msg)
+
     @staticmethod
     def send_activation_email(to_email: str, token: str):
         msg = EmailMessage()
         msg['Subject'] = "Activate your Monster IA account"
-        msg['From'] = BASI_EMAIL
+        msg['From'] = SMTP_FROM_EMAIL
         msg['To'] = to_email
         
-        activation_link = token
+        activation_link = EmailSender._build_activation_link(token)
         msg.set_content(f"""
         Hello!
         Welcome to the Monster IA app.
@@ -63,15 +83,14 @@ class EmailSender:
         
         msg.add_alternative(html_content, subtype='html')
         
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
-            server.send_message(msg)
+        EmailSender._send_message(msg)
             
         
     @staticmethod
     def send_reset_password_email(to_email: str, token: str):
         msg = EmailMessage()
         msg['Subject'] = "Reset your Monster IA password"
-        msg['From'] = BASI_EMAIL
+        msg['From'] = SMTP_FROM_EMAIL
         msg['To'] = to_email
             
         activation_link = token
@@ -123,5 +142,4 @@ class EmailSender:
             
         msg.add_alternative(html_content, subtype='html')
             
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
-            server.send_message(msg)
+        EmailSender._send_message(msg)

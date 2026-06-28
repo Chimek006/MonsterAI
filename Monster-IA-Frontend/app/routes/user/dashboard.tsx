@@ -10,6 +10,7 @@ export function meta({}: Route.MetaArgs) {
 
 function UserDashboardPage() {
     const { user, logout } = useAuth();
+    const isAdmin = user?.roles?.some((role) => role.toLowerCase() === "admin") ?? false;
 
     return (
         <div
@@ -20,6 +21,17 @@ function UserDashboardPage() {
             }}
         >
             {/* Top Bar */}
+            {isAdmin && (
+                <div className="absolute top-6 left-6">
+                    <Link
+                        to="/admin"
+                        className="max-w-[calc(100vw-7rem)] h-10 px-3 border-2 border-lime-500 rounded-lg flex items-center justify-center text-lime-500 hover:bg-lime-500 hover:text-black transition-colors text-xs sm:text-sm font-bold whitespace-nowrap"
+                    >
+                        Return to Admin dashboard
+                    </Link>
+                </div>
+            )}
+
             <div className="absolute top-6 right-6 flex gap-4">
                 <button
                     onClick={logout}
